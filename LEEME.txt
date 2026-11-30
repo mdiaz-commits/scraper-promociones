@@ -1,0 +1,51 @@
+GARIS Y SCORPION — WINDOWS
+
+1. Extrae el ZIP completo en una carpeta con permisos de escritura.
+2. Verifica que Windows tenga Node.js LTS (20 o superior) y Google Chrome.
+3. Abre EJECUTAR_TODO.bat y deja la ventana abierta hasta que termine.
+
+Salidas generadas junto al lanzador
+- Capturas_Garis/PNG: una tarjeta por vista de precio disponible (Pieza, Escala, Mayoreo y Caja).
+- Capturas_Garis/Detalle: ficha del artículo con la foto y la promoción adicional cuando aparece en la página.
+- Promociones_Scorpion: fichas y banners de Scorpion.
+- Promociones_Unificadas/indice_combinado.json: índice de capturas de ambos scrapers.
+- Promociones_Unificadas/resumen_ejecucion.json: estado y código de salida de cada scraper.
+
+Para probar un solo artículo de Garis, usa el lanzador de la carpeta Garis.
+Desde PowerShell en esa carpeta, ejecuta:
+  .\CAPTURAR_GARIS.bat --codigo CODIGO --salida "Prueba Garis"
+
+EXTRACCIÓN Y HOMOLOGACIÓN DE PROMOCIONES
+
+Garis y Scorpion se ejecutan en paralelo. La homologación arranca al generar
+el índice combinado y lee hasta cuatro imágenes simultáneamente. Si tu cuota
+de Gemini es baja, puedes ajustar el límite antes de empezar:
+  $env:GEMINI_CONCURRENCIA = "2"
+
+La salida Promociones_Unificadas/Promociones_Homologadas.xlsx incluye los
+campos del GEM, Desc. Zorro y Tienda. Cada fila corresponde a una presentación
+y mecánica observada. Nombre y Marca se guardan como texto de Excel.
+
+Al abrir EJECUTAR_TODO.bat o HOMOLOGAR_CAPTURAS.bat, la ventana te pide
+la clave de Gemini API si GEMINI_API_KEY no está configurada. La entrada
+es oculta y la clave se usa durante esa ejecución.
+Usa HOMOLOGAR_CAPTURAS.bat para generar el Excel con las capturas existentes.
+
+El catálogo incluido está en Homologacion/catalogo.xlsx. Puedes pasar
+--catalogo "ruta.xlsx" a homologar.cjs para usar otro catálogo con los mismos
+encabezados en B, F, H, M y Q. La comparación de descripciones es exacta
+tras normalizar acentos, mayúsculas, puntuación y palabras de enlace. Cuando
+el proveedor es ambiguo y el artículo no lo resuelve, la celda queda vacía.
+Las reglas especiales de línea del GEM prevalecen sobre la línea de catálogo.
+
+Las imágenes promocionales se envían a Gemini API. El catálogo se lee de
+forma local. La cuota y el costo dependen de tu clave y modelo. El modelo se
+puede ajustar en GEMINI_MODEL. Las lecturas exitosas se reutilizan en futuras
+corridas si la imagen, el modelo y las reglas son idénticos.
+Consulta resumen_homologacion.json para incidencias y avance. Si la cuota
+impide completar la corrida, vuelve a ejecutar solo HOMOLOGAR_CAPTURAS.bat para
+retomar las imágenes pendientes. Cierra el Excel antes de volver a exportar.
+
+Si Scorpion pasa 15 minutos sin emitir actividad, EJECUTAR_TODO.bat cierra
+ese proceso y, cuando Garis termina, homologa las capturas ya guardadas.
+El resumen registra el tiempo de inactividad agotado para Scorpion.
